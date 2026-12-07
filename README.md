@@ -1,17 +1,17 @@
 # hepta-apps
 
-Apps that drive **Hepta**, a sculpture by Tactam: seven electromagnets (a hexagon and its
-centre) under a bottle of ferrofluid. Each app turns some data into levels for the seven
+Apps that drive **Hepta**: seven electromagnets (a hexagon and its
+centre) behind ferrofluid containers. Each app turns data into levels for the seven
 magnets and sends them to the board over Wi-Fi.
 
-- **[docs/protocol.md](docs/protocol.md):** the board's HTTP API and its UDP, OSC and USB
+- **[docs/protocol.md](docs/protocol.md):** the board's HTTP API and the more advanced UDP, OSC and USB
   streams, with the limits it enforces.
 - **[tools/mockboard](tools/mockboard):** a strict stand-in for the board, to develop
   without one.
 - **Firmware:** these apps are written for board firmware **0.2** (`GET /api` reports the
-  version). The firmware is not open source and isn't in this repository.
+  version). 
 
-**[quakes](apps/quakes):** live earthquakes, one magnet per tectonic plate. Here, the past
+**[quakes](apps/quakes):** live earthquakes, one magnet per each of the 7 tectonic plates. Here, the past
 day replayed in 30 s ([video](apps/quakes/docs/media/quakes-dark.mp4)).
 
 [![quakes: the page and the board](apps/quakes/docs/media/quakes-dark.gif)](apps/quakes/docs/media/quakes-dark.mp4)
@@ -52,7 +52,7 @@ uv run pytest
 
 ## Conventions
 
-- **Positions, not magnets.** 0–5 clockwise from the top-left of the flat-top hexagon,
+- **Positions and mappings.** 0–5 clockwise from the top-left of the flat-top hexagon,
   6 = centre. The board's layout setting maps them to wired magnets.
 
   ```
@@ -60,14 +60,14 @@ uv run pytest
      5     6     2
         4     3
   ```
-- **Levels in whole percent (0–100) inside apps.** The fluid barely moves below ~30 % and
-  responds fully at ~50 %. Senders convert to the wire format (OSC floats 0.0–1.0).
+- **Levels in whole percent (0–100) inside apps.** The fluid barely moves below ~30 %, and
+  becomes expressive at ~50 %. Senders convert to the wire format (OSC floats 0.0–1.0).
 - **Events in, frames out.** Apps turn their data into `Pulse`s (position, peak level,
   duration) and hand them to `hepta_common.Player`, which produces a frame for any moment.
   A screen preview and the board sender read the same frames, so the preview shows what
   the bottle will do.
 - **Two coils at a time.** The board time-shares the coils (its `limit` is 2), and levels in
-  one frame that add up to more than 200 % get scaled down. Light one or two positions per
+  one frame that add up to more than 200 % get scaled down. Activate one or two positions per
   frame.
 - **Be gentle with the board.** Updates about once a second or slower can use HTTP; faster
   or smooth motion goes over UDP/OSC/USB streams. HTTP clients reuse one connection, read
