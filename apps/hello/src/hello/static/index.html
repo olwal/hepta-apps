@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEPTA | Hello</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* hybridsurface.com, reduced to its colours, contrast and type */
+  :root { --fg: #111; --muted: #555; --faint: #999; --line: #ddd; --bg: #fff; --error: #b3261e; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.6 Inter, -apple-system, "Segoe UI", Roboto, Helvetica, sans-serif; color: var(--fg); background: var(--bg); }
+  header, main, footer { max-width: 1200px; margin: 0 auto; padding: 1rem 1.5rem; }
+  header { display: flex; gap: 0.6rem; align-items: baseline; border-bottom: 1px solid var(--line); }
+  header b { letter-spacing: 0.08em; }
+  header span { color: var(--faint); }
+  main { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 2.5rem; }
+  h2 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 1.4rem 0 0.4rem; }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  input, select, button { font: inherit; font-size: 0.85rem; color: var(--fg); }
+  input, select { border: 0; border-bottom: 1px solid var(--line); background: none; padding: 0.2rem 0.1rem; }
+  input[type=number] { width: 4.5em; }
+  input:focus, select:focus { outline: none; border-bottom-color: var(--fg); }
+  button { border: 1px solid var(--fg); background: var(--bg); padding: 0.25rem 0.9rem; cursor: pointer; }
+  button:hover { background: var(--fg); color: var(--bg); }
+  button:disabled { border-color: var(--line); color: var(--faint); background: var(--bg); cursor: default; }
+  #host { width: 12em; }
+  #state.ok { color: var(--fg); }
+  #state.error { color: var(--error); }
+  #magnets { width: 100%; aspect-ratio: 1; display: block; margin-top: 0.5rem; cursor: pointer; }
+  #timeline { width: 100%; height: 340px; display: block; margin-top: 0.75rem; }
+  .hidden { display: none !important; }
+  footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><b>HEPTA</b><span>|</span>Hello hepta</header>
+
+<main>
+  <section>
+    <h2>Board</h2>
+    <div class="row">
+      <input id="host" spellcheck="false" placeholder="hepta.local or IP" title="the board's name or IP (shown on its display)">
+      <button id="connect">Connect</button>
+      <button id="stop" title="all magnets off">Stop</button>
+    </div>
+    <div class="row muted" id="state">Not connected: preview only</div>
+
+    <h2>Magnets</h2>
+    <p class="muted">Click a magnet to pulse it.</p>
+    <canvas id="magnets"></canvas>
+  </section>
+
+  <section>
+    <h2>Demo</h2>
+    <div class="row">
+      <label><input type="radio" name="mode" value="random" checked> Random pulses</label>
+      <label><input type="radio" name="mode" value="csv"> CSV file</label>
+      <button id="play">Play</button>
+    </div>
+
+    <div id="random-opts" class="row muted">One magnet at a time, 1 to 2.5 s apart, at 30–100 %.</div>
+
+    <div id="csv-opts" class="hidden">
+      <div class="row"><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv"> <a class="muted" href="sample.csv" download>sample.csv</a></div>
+      <div class="row">
+        <label>Time <select id="col-time"></select></label>
+        <label>Value <select id="col-value"></select></label>
+        <label>Magnet <select id="col-magnet"></select></label>
+      </div>
+      <div class="row">
+        Values <input id="in-min" type="number" step="any"> to <input id="in-max" type="number" step="any">
+        → strength <input id="out-min" type="number" min="0" max="100" step="5" value="30"> to
+        <input id="out-max" type="number" min="0" max="100" step="5" value="100"> %
+      </div>
+      <div class="row">
+        Play the whole file in <input id="play-s" type="number" min="5" max="3600" step="5" value="60"> s
+        <label><input id="loop" type="checkbox" checked> loop</label>
+      </div>
+      <div class="row muted" id="csv-info">Pick a file: a header row, then one spike per row.</div>
+    </div>
+
+    <canvas id="timeline"></canvas>
+  </section>
+</main>
+
+<footer>
+  Safe by design: one magnet at a time, pulses at least 1 s apart and 0.8 s long, levels
+  capped at 100 %, at most one request to the board per second, nothing sent until you
+  press Connect, and Stop or closing the tab turns everything off. See <code>hello.js</code>.
+</footer>
+
+<script src="hello.js"></script>
+</body>
+</html>

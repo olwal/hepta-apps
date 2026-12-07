@@ -1,0 +1,9 @@
+[project]
+name = "record"
+version = "0.1.0"
+description = "Record the apps' pages next to a camera on the board, for the READMEs"
+requires-python = ">=3.11"
+dependencies = ["playwright>=1.50", "numpy>=2"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,300 @@
+/* hepta · quakes, in the HYBRIDSURFACE design language (../hybridsurface.com/public/style.css):
+   white, #111 / #555, hairlines, Inter, uppercase tracked labels; square buttons.
+   Dark mode: the same layout with its own palette (canvas colours are in theme.js). */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --max-width: 1200px;
+  --gutter: 2rem;
+  --nav-height: 56px;
+  --bg: #fff;
+  --fg: #111;
+  --muted: #555;
+  --faint: #999;
+  --line: #eee;
+  --edge: #ccc;
+  --hover: #f0f0f0;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --error: #d32f2f;
+  --pink: #f9d9de;
+  --pink-edge: #e2aab3;
+  --pink-hover: #f2c2ca;
+}
+html.dark {
+  --bg: #141414;
+  --fg: #e4e4e4;
+  --muted: #a3a3a3;
+  --faint: #6e6e6e;
+  --line: #262626;
+  --edge: #3d3d3d;
+  --hover: #222;
+  --nav-bg: rgba(20, 20, 20, 0.92);
+  --error: #ef6b5f;
+  --pink: #5b3138;
+  --pink-edge: #82505a;
+  --pink-hover: #6d3c45;
+  color-scheme: dark;
+}
+
+/* "Text size" in the sidebar: everything in rem follows it (canvas text via T.textScale) */
+html { background: var(--bg); font-size: calc(100% * var(--text-scale, 1)); }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- navigation ---- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  min-height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+.nav-left, .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.nav-left { min-width: 0; }
+.brand { font-weight: 700; letter-spacing: 0.08em; font-size: 1rem; }
+/* "HEPTA | Physical Earthquake Visualization" */
+.brand-sep { color: var(--faint); font-weight: 300; margin: 0 -0.15rem; }
+.app-title { font-size: 1rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* "by HYBRIDSURFACE + TACTAM": two-thirds of the brand size, even spacing throughout */
+.by { display: inline-flex; align-items: baseline; gap: 0.7em; font-size: 0.67rem; }
+.by a { font-weight: 700; letter-spacing: 0.08em; }
+.by a:hover { text-decoration: none; color: var(--muted); }
+.by-word, .plus { color: var(--muted); }
+
+.icon {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.icon:hover { color: var(--fg); background: var(--hover); }
+.icon[aria-pressed="false"] .pane { opacity: 0; }
+
+/* ---- layout: magnets | earthquakes ---- */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(260px, 0.42fr) minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+/* magnets hidden: the earthquakes take the full window width */
+.container.wide { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.container.wide .magnets { display: none; }
+/* ... and the header and footer span the window too, so HEPTA and the credits sit at its edges */
+body.wide .nav-inner, body.wide .site-footer { max-width: none; }
+
+/* map and timeline stacked; "flipped" puts the timeline first. The stacked map can be
+   made narrower with the grip under it (--map-max, remembered). */
+.quakes-body { display: flex; flex-direction: column; }
+.quakes-body.flipped .q-map { order: 3; }
+.quakes-body.flipped .q-split { order: 2; }
+.quakes-body.flipped .q-time { order: 1; margin-bottom: 1.5rem; }
+#map { max-width: var(--map-max, none); margin-inline: auto; }
+.map-grip { max-width: var(--map-max, none); margin-inline: auto; }
+.heading-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+/* map | timeline: side by side on a wide window without the sidebar; the split between
+   them sets the map's share (--map-w, dragged and remembered) */
+.q-split { display: none; }
+@media (min-width: 1400px) {
+  .container.wide .quakes-body {
+    display: grid;
+    grid-template-columns: minmax(360px, var(--map-w, 52%)) 1.75rem minmax(420px, 1fr);
+    align-items: start;
+  }
+  .container.wide .q-split {
+    display: block;
+    align-self: stretch;
+    cursor: ew-resize;
+    position: relative;
+  }
+  .container.wide .q-split::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border-left: 1px solid var(--line);
+  }
+  .container.wide .q-split:hover::after { border-color: var(--fg); }
+  .container.wide .q-time .timeline { margin-top: 0; }
+  .container.wide .quakes-body.flipped {
+    grid-template-columns: minmax(420px, 1fr) 1.75rem minmax(360px, var(--map-w, 52%));
+  }
+  .container.wide .quakes-body.flipped .q-time { margin-bottom: 0; }
+  /* side by side the column sets the map's size */
+  .container.wide #map { max-width: none; }
+  .container.wide .map-grip { display: none; }
+}
+
+/* ---- controls ---- */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.1rem; font-size: 0.85rem; }
+.controls.playback { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.muted { color: var(--muted); }
+
+input, select {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  padding: 0.2rem 0.1rem;
+  outline: none;
+  border-radius: 0;
+}
+select option { background: var(--bg); color: var(--fg); }
+input:focus, select:focus { border-bottom-color: var(--fg); }
+select { cursor: pointer; }
+input[type="number"] { width: 3.2em; text-align: right; }
+#host { flex: 1; min-width: 8em; }
+#password { width: 9em; }
+
+.btn {
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--fg);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.4;
+}
+.btn:hover { background: var(--fg); color: var(--bg); }
+.btn.quiet { border-color: var(--edge); }
+.btn.quiet:hover { background: var(--hover); color: var(--fg); }
+.btn.stop { background: var(--pink); border-color: var(--pink-edge); }
+.btn.stop:hover { background: var(--pink-hover); color: var(--fg); }
+.btn:disabled { opacity: 0.35; cursor: default; background: var(--bg); color: var(--fg); }
+.btn.small { font-size: 0.7rem; padding: 0.15rem 0.6rem; }
+
+.board-state { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; color: var(--muted); min-height: 1.2rem; }
+#board-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--faint); flex: none; }
+.dot.ok { background: var(--fg); border-color: var(--fg); }
+.dot.connecting { border-color: var(--fg); animation: blink 1s infinite; }
+.dot.error, .dot.auth { background: var(--error); border-color: var(--error); }
+@keyframes blink { 50% { opacity: 0.2; } }
+.hidden { display: none !important; }
+
+/* ---- magnets column ---- */
+#hex { width: 100%; aspect-ratio: 1; display: block; margin-top: 1rem; }
+
+.label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.tag { display: inline-block; padding: 0 0.35rem; font-size: 0.62rem; letter-spacing: 0.08em; font-weight: 700; }
+.caption { font-size: 0.72rem; color: var(--faint); margin-top: 0.35rem; }
+
+.about { margin-top: 1.5rem; font-size: 0.85rem; color: var(--muted); }
+.about p { margin-top: 0.6rem; }
+.display { margin-top: 1.5rem; }
+.display .controls { margin-top: 0.4rem; }
+.display input[type=number] { width: 3.6em; }
+
+/* ---- earthquakes column ---- */
+.section-heading { margin: 0.2rem 0 0.75rem; }
+.section-heading h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+.status { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.3rem; }
+.status .error { color: var(--error); }
+.status input { font-size: 0.8rem; width: 2.8em; padding: 0 0.1rem; }
+
+#map { width: 100%; aspect-ratio: 2; display: block; }
+
+.now { margin: 1.25rem 0 1.25rem; min-height: 6.2rem; }
+.now .kicker { display: block; margin-bottom: 0.3rem; }
+.now .head { display: flex; gap: 1.1rem; align-items: flex-start; }
+.now .mag { font-size: 2.4rem; font-weight: 650; line-height: 1; letter-spacing: -0.01em; }
+.now .place { font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
+.now .meta { font-size: 0.82rem; color: var(--muted); }
+.now .route { margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.now .idle { color: var(--faint); font-size: 0.95rem; }
+
+.timeline { position: relative; height: 380px; min-height: 160px; }
+#timeline { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#timeline:active { cursor: grabbing; }
+#follow { position: absolute; top: 0; right: 0; }
+.grip {
+  height: 10px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.grip::after { content: ""; width: 36px; height: 3px; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+.grip:hover::after { border-color: var(--fg); }
+
+.transport { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+.transport .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 1.6rem; }
+.transport .btn svg { display: block; }
+.transport .caption { margin: 0 0 0 0.25rem; }
+.transport .info { padding: 0.2rem; }
+.transport .info[aria-expanded="true"] { color: var(--fg); }
+#t-live[aria-pressed="true"] { border-color: var(--fg); font-weight: 700; }
+#toggle-mini[aria-pressed="true"] { border-color: var(--fg); }
+
+/* compact magnet map under the timeline: only without the sidebar (which has its own) */
+#toggle-mini, .mini-hex, .mini-grip { display: none; }
+.container.wide #toggle-mini { display: inline-flex; }
+.container.wide .quakes-body.mini .mini-grip { display: flex; }
+.container.wide .quakes-body.mini .mini-hex {
+  display: block;
+  /* a centred square; its size is set with the grip under it (main.js) */
+  width: var(--mini-side, 360px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  /* the drawing has empty room above the top magnets (for ripples): tuck that under the
+     transport row, which stays on top so its buttons keep their clicks */
+  margin: calc(var(--mini-side, 360px) * -0.07) auto 0;
+}
+
+/* ---- footer ---- */
+.site-footer {
+  max-width: var(--max-width);
+  margin: 1rem auto 0;
+  padding: 1.5rem var(--gutter) 2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+.palette select { font-size: 0.78rem; margin-left: 0.3rem; }
+
+@media (max-width: 900px) {
+  :root { --gutter: 1rem; }
+  .container { grid-template-columns: 1fr; gap: 2rem; }
+  .magnets { max-width: 420px; }
+  .by-word { display: none; }
+}

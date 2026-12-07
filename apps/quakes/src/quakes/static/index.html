@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEPTA | Physical Earthquake Visualization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+  // theme before first paint, so a dark page doesn't flash white
+  const t = localStorage.getItem("hepta.ui.theme");
+  if (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+</script>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <button id="toggle-magnets" class="icon" aria-pressed="true" title="Show or hide the magnets">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect class="pane" x="5" y="6" width="2.2" height="8" rx="1.1" fill="currentColor"/>
+        </svg>
+      </button>
+      <span class="brand">HEPTA</span><span class="brand-sep" aria-hidden="true">|</span><span class="app-title">Physical Earthquake Visualization</span>
+    </div>
+    <div class="nav-right">
+      <span class="by"><span class="by-word">by</span><a href="https://www.hybridsurface.com" target="_blank" rel="noopener">HYBRIDSURFACE</a><span class="plus">+</span><a href="https://tactam.com" target="_blank" rel="noopener">TACTAM</a></span>
+      <button id="toggle-theme" class="icon" title="Dark mode">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10 3.5 A6.5 6.5 0 0 1 10 16.5 Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="magnets">
+    <div class="controls" id="board-form">
+      <input id="host" spellcheck="false" placeholder="hepta.local or IP" title="hostname or IP of the hepta board">
+      <input id="password" type="password" placeholder="API password" class="hidden">
+      <button id="connect" class="btn">Connect</button>
+      <button id="stop" class="btn stop" title="all coils off on the board" disabled>Stop</button>
+    </div>
+    <div class="board-state"><span id="board-dot" class="dot"></span><span id="board-detail">Not connected, preview only</span></div>
+
+    <canvas id="hex"></canvas>
+
+    <div class="about">
+      <span class="label">How it works</span>
+      <p>Each magnet stands for one of the seven major tectonic plates, laid out like a world
+        map centred on the Pacific: Asia and Australia to the west, the Americas to the east,
+        Antarctica below.</p>
+      <p>When an earthquake is reported, the magnet under its plate pulls the ferrofluid up
+        behind the mirror. <span id="about-pull">The stronger the quake, the stronger the pull.</span></p>
+      <p>The quakes come from the USGS real-time feed, usually minutes after they happen,
+        sometimes half an hour or more for remote ones. On start, a past window plays back
+        sped up, each quake held until the next. Then the page follows new quakes live.
+        Click a number to test its magnet.</p>
+    </div>
+
+    <div class="display">
+      <span class="label">Display</span>
+      <div class="controls">
+        <label for="text-scale">Text size</label>
+        <select id="text-scale" title="size of all text, for reading from a distance">
+          <option value="1">100 %</option>
+          <option value="1.15">115 %</option>
+          <option value="1.3">130 %</option>
+          <option value="1.5">150 %</option>
+          <option value="1.75">175 %</option>
+          <option value="2">200 %</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="display">
+      <span class="label">Magnets</span>
+      <div class="controls">
+        <label for="level-min">Strength</label>
+        <input id="level-min" type="number" min="10" max="100" step="5" value="30" title="pull for the weakest quake shown, %">
+        <span class="muted">to</span>
+        <input id="level-max" type="number" min="10" max="100" step="5" value="100" title="pull for the strongest quakes, %">
+        <span class="muted">%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="quakes">
+    <div class="section-heading">
+      <div class="heading-row">
+        <p class="status"><span id="feed-status"></span><span id="poll" class="hidden"> · every <input id="poll-s" type="number" min="10" max="3600" step="10" value="60" title="seconds between checks; Enter to apply"> s</span></p>
+        <button id="flip" class="icon" title="Swap map and timeline" aria-pressed="false">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10 H17"/><path d="M6.5 6.5 L3 10 L6.5 13.5"/><path d="M13.5 6.5 L17 10 L13.5 13.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="quakes-body" id="quakes-body">
+    <div class="q-map">
+      <canvas id="map"></canvas>
+      <div class="grip map-grip" id="map-grip" title="Drag to resize the map"></div>
+      <div class="now" id="now"></div>
+    </div>
+    <div class="q-split" id="split" title="Drag to resize the map"></div>
+    <div class="q-time">
+    <div class="timeline" id="timeline-box">
+      <canvas id="timeline"></canvas>
+      <button id="follow" class="btn quiet small hidden" title="scroll with the playhead again">Follow</button>
+    </div>
+    <div class="grip" id="timeline-grip" title="Drag to resize"></div>
+    <div class="transport">
+      <button id="t-start" class="btn quiet small" title="Back to the start (Home)">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="2" width="1.6" height="8" fill="currentColor"/><path d="M10.5 2 L4 6 L10.5 10 Z" fill="currentColor"/></svg>
+      </button>
+      <button id="t-play" class="btn quiet small" title="Pause (Space)">
+        <svg class="i-pause" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" fill="currentColor"/></svg>
+        <svg class="i-play hidden" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.8 L10 6 L3 10.2 Z" fill="currentColor"/></svg>
+      </button>
+      <button id="t-live" class="btn quiet small" title="Skip to live (End)" aria-pressed="false">Live</button>
+      <button id="toggle-mini" class="btn quiet small" title="Show the magnets under the timeline" aria-pressed="false">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M3.5 1.7 H8.5 L11 6 L8.5 10.3 H3.5 L1 6 Z"/><circle cx="6" cy="6" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="t-info" class="icon info" title="How to use the timeline" aria-expanded="false" aria-controls="t-help">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="10" r="7.5"/><path d="M10 9 V14" stroke-linecap="round"/><circle cx="10" cy="6.4" r="0.6" fill="currentColor"/></svg>
+      </button>
+      <span id="t-help" class="caption hidden">Click to move the playhead, drag to pan, scroll to zoom.
+        Keys: Space play/pause, ← → step, Home start, End live.</span>
+    </div>
+    <canvas id="hex-mini" class="mini-hex"></canvas>
+    <div class="grip mini-grip" id="mini-grip" title="Drag to resize the magnets (double-click: default size)"></div>
+    </div>
+    </div>
+
+    <div class="controls playback">
+      <span class="label">Playback</span>
+      <select id="min-mag" title="smallest magnitude"></select>
+      <select id="replay" title="past window to play back first"></select>
+      <span class="muted">in</span><input id="replay-s" type="number" min="5" step="5" value="60" title="playback length, seconds"><span class="muted">s</span>
+      <button id="restart" class="btn quiet">Replay</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <label class="palette">Colours <select id="palette" title="plate colours"></select></label>
+  <span>Data <a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener">USGS</a> · Plates PB2002, Bird 2003, via Ahlenius / Nordpil</span>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

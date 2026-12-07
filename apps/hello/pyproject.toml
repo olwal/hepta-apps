@@ -1,0 +1,16 @@
+[project]
+name = "hello"
+version = "0.1.0"
+description = "Hello hepta: the smallest page that drives the magnets (random pulses or a CSV)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+hello-web = "hello.web:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "mini-racer>=0.12"]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"

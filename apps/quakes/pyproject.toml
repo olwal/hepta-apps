@@ -1,0 +1,21 @@
+[project]
+name = "quakes"
+version = "0.1.0"
+description = "Live USGS earthquakes on hepta: one tectonic plate group per magnet"
+requires-python = ">=3.11"
+dependencies = ["hepta-common", "pygame-ce>=2.5"]
+
+[project.scripts]
+quakes = "quakes.cli:main"
+quakes-screen = "quakes.screen:main"
+quakes-web = "quakes.web:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "mini-racer>=0.12"]
+
+[tool.uv.sources]
+hepta-common = { path = "../../packages/hepta-common", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
