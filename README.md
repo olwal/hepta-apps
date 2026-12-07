@@ -82,6 +82,10 @@ mkdir apps\<name>\src\<name>
 # pyproject.toml: copy apps\quakes\pyproject.toml, rename, keep the hepta-common source
 ```
 
+## Credits
+Design and engineering by [Alex Olwal](https://hybridsurface.com) and [Tactam](https://tactam.com).
+Mechanical design and fabrication by Tony Cacace. 
+
 ## Licence
 
 [MIT](LICENSE). Bundled data keeps its own licence: the PB2002 plate boundaries in
