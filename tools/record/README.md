@@ -48,7 +48,7 @@ M4.5–4.8 quakes shows clearly on camera.
   - **Fluid delay:** it also reports how long the fluid took to move after the calibration
     click (0.3–0.5 s). The videos keep that real delay.
   - **Light:** the camera adjusts its exposure automatically. In dim or warm room light the
-    bottle comes out dark and yellow, so record in daylight or with a lamp on the board.
+    fluid comes out dark and yellow, so record in daylight or with a lamp on the board.
   - **Camera crop:** `CAM` straightens the board, which leans about 2.65° in the current
     set-up, and crops it to the disc. After moving the camera, check `out/*.jpg` and adjust
     `CAM` and `CAM_CENTRE`.

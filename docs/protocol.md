@@ -12,7 +12,7 @@ board stop answering until it is reset.
 
 ## The magnets
 
-Seven electromagnets under a bottle of ferrofluid: six in a flat-top hexagon and one in
+Seven electromagnets behind containers of ferrofluid: six in a flat-top hexagon and one in
 the centre. Clients address **positions**, not wired magnet numbers:
 
 ```

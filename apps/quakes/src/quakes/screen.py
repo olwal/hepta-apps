@@ -54,7 +54,7 @@ MAP = pygame.Rect(820, 40, 420, 210)
 MAP_CENTRE_LON = 150  # Pacific-centred, like the hexagon; the seam falls in the Atlantic
 RECENT_MAX = 300
 REPLAY_MIN_S = 0.5  # playback: least time a quake shows ...
-REPLAY_HOLD_S = 8.0  # ... and the longest it stays on waiting for the next (board thermal cap is 10 s)
+REPLAY_HOLD_S = 8.0  # ... and the longest it stays on waiting for the next
 DOT_FADE_S = 6 * 3600  # live dots fade over 6 h; replayed ones keep their age-in-replay look
 
 

@@ -93,7 +93,7 @@ beginning of the chosen past window and runs at the chosen speed (a day in 60 s 
 1,440× real time) until it reaches now, then follows the clock live. The hour feed is
 polled the whole time, so quakes reported during playback are played when the playhead
 gets there. Behind real time each quake stays on until the next one (at least 0.5 s, at
-most 8 s, under the board's 10 s thermal cap); live quakes pulse for 0.8 to 3 s by
+most 8 s); live quakes pulse for 0.8 to 3 s by
 magnitude, and a quake reported late plays as soon as it arrives.
 
 The buttons under the timeline go back to the start, pause and play, and skip to live

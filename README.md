@@ -65,7 +65,7 @@ uv run pytest
 - **Events in, frames out.** Apps turn their data into `Pulse`s (position, peak level,
   duration) and hand them to `hepta_common.Player`, which produces a frame for any moment.
   A screen preview and the board sender read the same frames, so the preview shows what
-  the bottle will do.
+  the magnets will do.
 - **Two coils at a time.** The board time-shares the coils (its `limit` is 2), and levels in
   one frame that add up to more than 200 % get scaled down. Activate one or two positions per
   frame.

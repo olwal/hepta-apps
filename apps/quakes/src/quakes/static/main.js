@@ -16,7 +16,7 @@ import { Blob, HEX_SIZE, Ripple, WorldMap, drawHex, hitTest } from "./view.js";
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const REPLAY_MIN_S = 0.5; // playback: least time a quake shows ...
-const REPLAY_HOLD_S = 8; // ... and the longest it stays on waiting for the next (board thermal cap: 10 s)
+const REPLAY_HOLD_S = 8; // ... and the longest it stays on waiting for the next
 
 // DOM helper: text only, never HTML (place names come from the network)
 function el(tag, cls, text) {
